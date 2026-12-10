@@ -274,6 +274,10 @@
 .dl-btn{width:100%;padding:13px;background:transparent;border:1px solid rgba(201,168,76,.6);border-radius:4px;color:#C9A84C;
   font-family:'Noto Serif JP',serif;font-size:14px;letter-spacing:2px;cursor:pointer;}
 .dl-btn:disabled{opacity:.5;}
+.dl-row{display:flex;gap:8px;}
+.dl-row .dl-btn{flex:1;width:auto;min-width:0;padding:13px 6px;font-size:13px;letter-spacing:1px;}
+.second-btn{background:rgba(201,168,76,.12);}
+.dl-desc-2{display:block;}
 .dl-note{font-size:11px;color:rgba(245,240,232,.45);margin-top:8px;text-align:center;line-height:1.7;}
 .dl-ver{letter-spacing:1px;}
 .update-bar{position:relative;z-index:5;max-width:480px;margin:12px auto 0;padding:12px 14px;border:1px solid #C9A84C;border-radius:4px;
@@ -361,6 +365,7 @@
 
 /* ギフトの言葉は最後のページに移す（本文からは外す・画面ではそのまま編集できる） */
 @media print{ #detail-reading .gift-note{display:none !important;} }
+@media print{ body.kc-nameonly #detail-reading .gift-note{display:block !important;} .back-page-print.bp-off{display:none !important;} }
 .gift-print-body em,.gift-print-body strong{color:#8B6914;font-style:normal;font-weight:600;}
 
 @media screen and (max-width:520px){ .chart-top-row{gap:6px !important;} .chart-badge-box{width:88px !important;height:auto !important;min-height:100px;padding:8px 4px !important;} .chart-badge-label{letter-spacing:0 !important;} .chart-top-row{flex-wrap:wrap !important;justify-content:center !important;row-gap:10px !important;gap:14px !important;} .chart-unmei-center{order:-1;flex:0 0 100% !important;min-width:0;} }
@@ -376,6 +381,18 @@
   .kids-flow{padding:18mm 7mm;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
   .card,.reading-section,.gift-note{background:rgba(255,253,248,.82) !important;}
 }
+
+/* 表紙：お名前だけ・裏表紙の画像 */
+.cover-mode{margin-top:12px;}
+.cover-mode-btns button{background:transparent;color:var(--gold);}
+.cover-mode-btns button[aria-pressed="true"]{background:rgba(201,168,76,.18);}
+.cover-back{margin-top:12px;font-size:13px;}
+.cover-back-row{display:flex;gap:12px;align-items:center;margin-top:6px;}
+.cover-back-row i{flex:none;display:block;width:64px;aspect-ratio:1/1.414;background:#f7f5ef center/cover no-repeat;border-radius:2px;font-style:normal;}
+.cover-back-row i.add{display:flex;align-items:center;justify-content:center;font-size:22px;color:#8C8679;border:1px dashed #b8b2a5;}
+.cover-back-btns{display:flex;flex-direction:column;gap:6px;flex:1;}
+.cover-back-btns button{padding:9px 6px;border:1px solid rgba(201,168,76,.5);border-radius:4px;background:transparent;color:var(--gold);font-family:'Noto Serif JP',serif;font-size:14px;cursor:pointer;}
+.cover-back small{display:block;font-size:11.5px;line-height:1.7;opacity:.75;margin-top:8px;}
 /* ===== 文章の編集 ===== */
 .edit-bar{margin:22px 0 14px;padding:14px 16px;border:1px solid rgba(201,168,76,.45);border-radius:4px;background:rgba(201,168,76,.07);}
 .edit-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
@@ -721,7 +738,7 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
       </div>
       </div>
     </div>
-    <button class="btn" id="auto-btn" onclick="autoCalcAndRun()" style="margin-top:8px;">こども鑑定書を作成する</button>
+    <button class="btn" id="auto-btn" onclick="SECOND_MODE=false;autoCalcAndRun()" style="margin-top:8px;">こども鑑定書を作成する</button>
 
     <div id="auto-loading" style="display:none;text-align:center;padding:16px;font-size:11px;letter-spacing:3px;color:var(--gold);">
       お子さまの星を計算中…
@@ -768,11 +785,12 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
         <label>♄ 土星</label>
         <select id="p-Saturn"></select>
       </div>
-      <button class="btn" onclick="calculate()" style="margin-top:8px;">✦ 手動入力で鑑定する ✦</button>
+      <button class="btn" onclick="SECOND_MODE=false;calculate()" style="margin-top:8px;">✦ 手動入力で鑑定する ✦</button>
+      <button class="btn" onclick="SECOND_MODE=true;calculate()" style="margin-top:8px;">✦ 手動入力で2回目セッション ✦</button>
     </div>
 
     <div id="error-msg" class="error-msg"></div>
-    <div class="dl-box" id="dl-box"><button class="dl-btn" id="dl-btn" type="button" onclick="downloadTool()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>&nbsp;パソコンに保存（オフライン用）</button><div class="dl-note"><span id="dl-desc">ネット環境がない場所で使うときは、保存したファイルを開いてください<br></span><span class="dl-ver" id="dl-ver"></span></div></div>
+    <div class="dl-box" id="dl-box"><div class="dl-row"><button class="dl-btn" id="dl-btn" type="button" onclick="downloadTool()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>&nbsp;パソコンに保存（オフライン用）</button><button class="dl-btn second-btn" id="second-btn" type="button" onclick="runSecond()">✦ 2回目セッション</button></div><div class="dl-note"><span id="dl-desc">ネット環境がない場所で使うときは、保存したファイルを開いてください<br></span><span class="dl-desc-2">「2回目セッション」は天体色数図・今年のサポートになる鍵・1年の毎月のエネルギーの流れだけを出します<br></span><span class="dl-ver" id="dl-ver"></span></div></div>
   </div>
 
 
@@ -846,10 +864,10 @@ return new kd(this.curr.time,a,b)};$jscomp.global.Object.defineProperties(H.prot
     <div class="cover-pick" id="cover-pick">
       <div class="cover-pick-label">表紙のデザイン</div>
       <div class="cover-grid" id="cover-grid"></div>
-      <div class="cover-color" id="cover-color" hidden><span>自分の画像のときの文字の色</span><div class="cover-color-btns"><button type="button" data-c="w">白</button><button type="button" data-c="k">黒</button><button type="button" data-c="g">ゴールド</button></div></div>
+      <div class="cover-color" id="cover-color" hidden><span>自分の画像のときの文字の色</span><div class="cover-color-btns"><button type="button" data-c="w">白</button><button type="button" data-c="k">黒</button><button type="button" data-c="g">ゴールド</button></div><div class="cover-mode"><span>表紙に入れる文字</span><div class="cover-color-btns cover-mode-btns"><button type="button" data-m="all">すべて</button><button type="button" data-m="name">お名前だけ</button></div></div><div class="cover-back" id="cover-back" hidden><span>裏表紙（最後のページ）の画像</span><div class="cover-back-row"><i id="cover-back-thumb" class="add">＋</i><div class="cover-back-btns"><button type="button" id="cover-back-btn">画像を選ぶ</button><button type="button" id="cover-back-clear" hidden>外す</button></div></div><small>キャンバなどで表紙を作る方向けです。表紙にはお子さまのお名前だけが入ります。裏表紙の画像を入れない場合、最後のページは白い紙に鑑定師情報の帯が入ります。</small></div></div>
       <div class="cover-note">選んだ表紙は次回も使われます。最後のページの背景にもなります。自分の画像はA4の縦長（1:1.41）がおすすめです。</div>
     </div>
-    <div class="pdf-choice"><div class="pdf-choice-label">🖨 こども鑑定書を印刷 ／ PDF保存（背景を選択）</div><div class="pdf-choice-row"><button class="pdf-btn" type="button" onclick="downloadPDF('navy')"><span class="pdf-chip navy"></span>ネイビー背景</button><button class="pdf-btn" type="button" onclick="downloadPDF('white')"><span class="pdf-chip white"></span>白背景</button></div></div>
+    <div class="pdf-choice" id="pdf-normal"><div class="pdf-choice-label" id="pdf-label">🖨 こども鑑定書を印刷 ／ PDF保存（背景を選択）</div><div class="pdf-choice-row"><button class="pdf-btn" type="button" onclick="downloadPDF('navy')"><span class="pdf-chip navy"></span>ネイビー背景</button><button class="pdf-btn" type="button" onclick="downloadPDF('white')"><span class="pdf-chip white"></span>白背景</button></div></div>
     <button class="reset-btn" onclick="reset()">← 最初からやり直す</button>
   </div>
 </div>
@@ -1362,9 +1380,9 @@ function calculate(){
       if(signData.sign===sunSign) badges.push(isOutward?'☀ 外向き変化':'☀ 内面の変化');
       if(signData.sign===moonSign) badges.push(isOutward?'🌙 行動の変化':'🌙 心境の変化');
       monthlyEl.innerHTML+=`
-        <div class="month-row${isCurrent?' current-month':''}">
+        <div class="month-row">
           <div class="month-num-col">
-            <div class="month-num">${mo}月${isCurrent?' ◀':''}</div>
+            <div class="month-num">${mo}月</div>
             <div class="month-direction ${isOutward?'outward':'inward'}">${isOutward?'▲外':'▽内'}</div>
           </div>
           <div>
@@ -2112,9 +2130,9 @@ geocode=function(place){
 
 <script>
 // ===== バージョン管理（ツールを改定したら TOOL_VERSION を上げる） =====
-var TOOL_VERSION = '2026.10.17.9';
+var TOOL_VERSION = '2026.12.2.1';
 var TOOL_SOURCE_URL = '';/*@@SRC@@*/   // ← パソコンに保存した時に、元のURLが自動で書き込まれる
-var TOOL_FILE_NAME = '鑑定書ツール_こども鑑定.html';
+var TOOL_FILE_NAME = '鑑定書ツール_こども鑑定_編集機能付き.html';
 (function(){
   var isFile = location.protocol === 'file:';
   var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
@@ -4692,7 +4710,9 @@ var qrcode = function() {
         +'<div style="width:46px;height:1px;background:#C9A84C;margin:8px auto 18px;"></div>'
         +'<div class="gift-print-body" style="font-size:'+fs.toFixed(1)+'pt;line-height:2.05;color:#333;text-align:left;max-width:31em;">'+html+'</div>';
     }
-    box.innerHTML=sigBackPage(cov.getAttribute('src'),{mask:!_c.img, top:top});
+    if(_c.nameOnly && _c.back){ box.classList.remove('bp-off'); box.innerHTML='<img src="'+_c.back+'" alt="" style="display:block;width:210mm;height:297mm;object-fit:cover;">'; return; }
+    box.classList.remove('bp-off');
+    box.innerHTML=sigBackPage(_c.nameOnly?'':cov.getAttribute('src'),{mask:!_c.img&&!_c.nameOnly, top:top});
   }
   function place(){
     sum(); var km=document.getElementById('kc-msg'); if(km){ var _ml=sigCoverMsg(); km.textContent=_ml.join('\n'); km.classList.toggle('many',_ml.length>2); }
@@ -4720,12 +4740,14 @@ var qrcode = function() {
   var K='kantei-cover-'+TOOL_FILE_NAME, KP='kantei-cover-photo-'+TOOL_FILE_NAME, KC='kantei-cover-color-'+TOOL_FILE_NAME;
   var sel='default', photo=null, photoDark=false, color='';
   try{ sel=localStorage.getItem(K)||'default'; photo=localStorage.getItem(KP); color=localStorage.getItem(KC)||''; }catch(e){}
+  var KM='kantei-cover-mode-'+TOOL_FILE_NAME, KB='kantei-cover-back-'+TOOL_FILE_NAME, mode='all', back=null;
+  try{ mode=localStorage.getItem(KM)||'all'; back=localStorage.getItem(KB); }catch(e){}
   function lum(url,cb){ var im=new Image(); im.onload=function(){ var c=document.createElement('canvas'); c.width=40; c.height=57; var x=c.getContext('2d'); x.drawImage(im,0,0,40,57);
       var d=x.getImageData(0,0,40,57).data, s=0; for(var i=0;i<d.length;i+=4) s+=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2]; cb(s/(d.length/4)); }; im.src=url; }
   if(photo) lum(photo,function(l){ photoDark=l<120; draw(); applyKids(); });
   // いま選ばれている表紙 {key, img(nullなら今の表紙), color:'w'|'k'|'g'|'', dark}
   window.coverOverride=function(){
-    if(sel==='photo' && photo) return {key:'photo', img:photo, color:color||(photoDark?'w':'k'), dark:photoDark};
+    if(sel==='photo' && photo) return {key:'photo', img:photo, color:color||(photoDark?'w':'k'), dark:photoDark, shift:[0,-30], nameOnly:mode==='name', back:(mode==='name'?back:null)};
     var p=PRESETS.filter(function(x){ return x.key===sel; })[0];
     if(!p || p.key==='default') return {key:'default', img:null, color:'', dark:false};
     return {key:p.key, img:p.img, color:p.color||'k', dark:!!p.dark};
@@ -4756,13 +4778,15 @@ var qrcode = function() {
         var nm=(document.getElementById('clientname')||{}).value||'', yr=(document.getElementById('target-year')||{}).value||'';
         var col={w:['#FFFFFF','rgba(255,255,255,.88)'],k:['#2a2210','#7a5a1c'],g:c.dark?['#F0D27A','#F0D27A']:['#8A6416','#9A7424']}[c.color]||['#2a2210','#7a5a1c'];
         ov.style.color=col[0]; 
-        ov.innerHTML='<div class="kc-eyebrow" style="color:'+col[1]+'">CELESTIAL COLOR NUMBER FOR CHILDREN</div>'
+        if(c.nameOnly){ ov.innerHTML=(nm.trim()?'<div class="kc-name"'+(nm.trim().length>14?' style="font-size:'+(22*14/nm.trim().length).toFixed(1)+'pt;letter-spacing:2px"':'')+'>'+esc(nm.trim())+'</div>':''); }
+        else ov.innerHTML='<div class="kc-eyebrow" style="color:'+col[1]+'">CELESTIAL COLOR NUMBER FOR CHILDREN</div>'
           +'<div class="kc-title">こども天体色数<sup>®</sup></div><div class="kc-line" style="background:'+col[1]+'"></div><div class="kc-sub">鑑定書</div>'
           +(nm.trim()?'<div class="kc-name"'+(nm.trim().length>14?' style="font-size:'+(22*14/nm.trim().length).toFixed(1)+'pt;letter-spacing:2px"':'')+'>'+esc(nm.trim())+'</div>':'')+(yr?'<div class="kc-year" style="color:'+col[1]+'">'+esc(yr)+' 年</div>':'')+(window.sigCoverMsg&&sigCoverMsg().length?'<div class="kc-msg">'+esc(sigCoverMsg().join('\n'))+'</div>':'');
         if(sg) sg.style.color=col[1];
       } else if(sg) sg.style.color='';
     }
     var km=document.getElementById('kc-msg'); if(km) km.style.display=(coverOverride().img?'none':'');
+    var _co2=coverOverride(), _no=!!_co2.nameOnly; document.body.classList.toggle('kc-nameonly',_no&&!!_co2.back); var _sg=document.getElementById('print-cover-sig'); if(_sg) _sg.style.display=_no?'none':'';
     if(window.__sigPlace) window.__sigPlace();
   }
   window.coverApply=applyKids;
@@ -4775,8 +4799,16 @@ var qrcode = function() {
     g.querySelectorAll('.cover-opt').forEach(function(b){ b.onclick=function(){ var k=b.dataset.k;
       if(k==='photo' && (!photo || sel==='photo')){ pick(); return; }
       setSel(k); }; });
+    setTimeout(drawMode,0);
     var cc=document.getElementById('cover-color'); if(cc){ cc.hidden=(sel!=='photo'||!photo);
-      var cur=coverOverride().color; cc.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed',String(b.dataset.c===cur)); b.onclick=function(){ color=b.dataset.c; try{ localStorage.setItem(KC,color); }catch(e){} draw(); applyKids(); }; }); }
+      var cur=coverOverride().color; cc.querySelectorAll('button[data-c]').forEach(function(b){ b.setAttribute('aria-pressed',String(b.dataset.c===cur)); b.onclick=function(){ color=b.dataset.c; try{ localStorage.setItem(KC,color); }catch(e){} draw(); applyKids(); }; }); }
+  }
+  function drawMode(){
+    var on=(sel==='photo'&&photo);
+    document.querySelectorAll('.cover-mode-btns button').forEach(function(b){ b.setAttribute('aria-pressed',String(b.dataset.m===mode)); b.onclick=function(){ mode=b.dataset.m; try{ localStorage.setItem(KM,mode); }catch(e){} drawMode(); applyKids(); }; });
+    var cb=document.getElementById('cover-back'); if(cb) cb.hidden=!(on&&mode==='name');
+    var th=document.getElementById('cover-back-thumb'); if(th){ th.className=back?'':'add'; th.textContent=back?'':'＋'; th.style.backgroundImage=back?'url('+back+')':''; }
+    var cl=document.getElementById('cover-back-clear'); if(cl) cl.hidden=!back;
   }
   function setSel(k){ sel=k; try{ localStorage.setItem(K,k); }catch(e){} draw(); applyKids(); }
   var fi=document.createElement('input'); fi.type='file'; fi.accept='image/*'; fi.hidden=true; fi.id='cover-file'; document.body.appendChild(fi);
@@ -4789,10 +4821,67 @@ var qrcode = function() {
       lum(photo,function(l){ photoDark=l<120; setSel('photo'); }); };
     im.onerror=function(){ alert('この画像は読み込めませんでした。別の画像を選んでください'); fi.value=''; };
     im.src=url; };
+  var fb=document.createElement('input'); fb.type='file'; fb.accept='image/*'; fb.hidden=true; fb.id='cover-back-file'; document.body.appendChild(fb);
+  fb.onchange=function(){ var file=fb.files[0]; if(!file) return; var url=URL.createObjectURL(file), im=new Image();
+    im.onload=function(){ var W=1240,H=1754,c=document.createElement('canvas'); c.width=W; c.height=H; var x=c.getContext('2d');
+      var k=Math.max(W/im.width,H/im.height), w=im.width*k, h=im.height*k; x.drawImage(im,(W-w)/2,(H-h)/2,w,h); URL.revokeObjectURL(url); fb.value='';
+      var _q=0.85; back=c.toDataURL('image/jpeg',_q); while(back.length>650000 && _q>0.5){ _q-=0.1; back=c.toDataURL('image/jpeg',_q); }
+      try{ localStorage.setItem(KB,back); }catch(e){ alert('画像が大きすぎて、次回用に保存できませんでした（今回は使えます）'); }
+      drawMode(); applyKids(); };
+    im.onerror=function(){ alert('この画像は読み込めませんでした。別の画像を選んでください'); fb.value=''; };
+    im.src=url; };
+  (function(){ var b1=document.getElementById('cover-back-btn'), b2=document.getElementById('cover-back-clear'), th=document.getElementById('cover-back-thumb');
+    if(b1) b1.onclick=function(){ fb.click(); }; if(th) th.onclick=function(){ fb.click(); };
+    if(b2) b2.onclick=function(){ back=null; try{ localStorage.removeItem(KB); }catch(e){} drawMode(); applyKids(); }; })();
   draw(); applyKids();
   ['clientname','target-year'].forEach(function(id){ var e=document.getElementById(id); if(e){ e.addEventListener('input',applyKids); e.addEventListener('change',applyKids); } });
   var oc=window.calculate; window.calculate=function(){ var r=oc.apply(this,arguments); setTimeout(applyKids,0); return r; };
 })();
 </script>
+<script>
+/* ===== 2回目セッション（天体色数図・年運・月別だけ表示） ===== */
+var SECOND_MODE = false;
+var SECOND_MONTH_LABEL = '1年の毎月のエネルギーの流れ';
+function runSecond(){ SECOND_MODE = true; autoCalcAndRun(); }
+function applySecondMode(){
+  var on = !!SECOND_MODE;
+  var res = document.getElementById('result'); if(!res) return;
+  res.classList.toggle('second-mode', on);
+  document.documentElement.classList.toggle('second-mode-on', on);
+  var mc = document.getElementById('monthly-card'), dr = document.getElementById('detail-reading');
+  if(mc && !mc._home){ mc._home = mc.nextSibling; mc._parent = mc.parentNode; }
+  if(on){ if(dr && mc && dr.nextSibling!==mc) dr.parentNode.insertBefore(mc, dr.nextSibling); }
+  else if(mc && mc._parent){ mc._parent.insertBefore(mc, mc._home); }
+  var secs = document.querySelectorAll('#detail-reading .reading-section');
+  for(var i=0;i<secs.length;i++){ if(/年運カラー|年運数カラー|年運サポート/.test(secs[i].textContent)) secs[i].classList.add('year-sec'); }
+  var _yt=document.querySelector('#detail-reading .year-sec .reading-title'); if(_yt && on){ var _yy=(document.getElementById('target-year')||{}).value||''; _yt.textContent='今年（'+_yy+'年）のサポートになる鍵'; }
+  var lb = document.getElementById('pdf-label');
+  if(lb){ if(!lb._orig) lb._orig = lb.textContent; lb.textContent = on ? '↓ 2回目セッション用を印刷 ／ PDF保存（背景を選択）' : lb._orig; }
+  if(on){
+    var y = (document.getElementById('target-year')||{}).value || '';
+    var nm = (document.getElementById('clientname')||{}).value || '';
+    var ct = document.getElementById('client-title');
+    if(ct) ct.textContent = (nm? nm+' 様の':'')+'2回目セッション（'+y+'年）';
+    var mt = document.getElementById('monthly-card-title');
+    if(mt) mt.textContent = SECOND_MONTH_LABEL+'（'+y+'年）';
+  }
+}
+(function(){
+  var _calc = window.calculate;
+  window.calculate = function(){ var r = _calc.apply(this, arguments); try{ applySecondMode(); }catch(e){} return r; };
+  var _pdf = window.downloadPDF;
+  window.downloadPDF = function(theme, mode){ return _pdf(theme, mode || (SECOND_MODE ? 'second' : undefined)); };
+})();
+</script>
+<style>
+#result.second-mode #planet-grid,
+#result.second-mode #planet-grid ~ .card-title,
+#result.second-mode #planet-grid ~ .divider,
+#result.second-mode .card:has(#planet-grid) > .divider,
+#result.second-mode .card:has(#planet-grid) > .card-title:not(#client-title),
+#result.second-mode #summary-cards,
+#result.second-mode #detail-reading .reading-section:not(.year-sec){display:none !important;}
+#result.second-mode #monthly-card{margin-top:24px;}
+</style>
 </body>
 </html>
